@@ -116,6 +116,23 @@ APPS = {
 }
 
 
+# 2026-12-19: 两个固定 Zeta 工作区 —— system 改系统, debug 修崩溃。
+# 路径保持 ~ 形式, 打开前用 Path.expanduser() 展开; 启动只走固定 argv,
+# 每次点击都新开终端与新的独立 Zeta 进程/会话, 不查找或复用已有实例。
+WORKSPACES = {
+    "system": {
+        "path": "~/Linxira/system",
+        "label_key": "workspace_system",
+        "command": ["/usr/bin/linxira-config", "agent", "open", "system"],
+    },
+    "debug": {
+        "path": "~/Linxira/debug",
+        "label_key": "workspace_debug",
+        "command": ["/usr/bin/linxira-crash", "open"],
+    },
+}
+
+
 # 2026-09-21: 终端回退链 —— 桌面环境不完整时的救援入口, 依次尝试直至命中。
 #
 # 2026-11-01: cosmic-term 1.10+ 已支持 -e/--command/--, 旧结论“没有 -e”是错的。
@@ -207,6 +224,13 @@ TEXT = {
         "live_body": "The Plasma desktop remains available while the installer is running.",
         "install": "Install Linxira OS",
         "launchers": "Open a Linxira tool",
+        "workspaces": "Zeta workspaces",
+        "workspaces_body": "The system workspace is for changing the system; the debug workspace is for repairing crashes. Each Zeta button opens a new terminal and a new, separate Zeta process and session — it never reuses an existing window.",
+        "workspace_system": "System workspace",
+        "workspace_debug": "Debug workspace",
+        "workspace_open_folder": "Open folder",
+        "workspace_open_zeta": "Open new Zeta session",
+        "workspace_zeta_missing": "Zeta (zetacode) is not installed.",
         "open_shelly": "Software Center",
         "open_terminal": "Terminal",
         "open_software": "Quick System Software Setup",
@@ -525,6 +549,13 @@ class WelcomeWindow(QMainWindow):
         else:
             actions.addWidget(self._action_tile(self.tr("open_terminal"), "utilities-terminal", "terminal"), 4, 1)
         layout.addLayout(actions)
+        layout.addWidget(self._section_title(self.tr("workspaces")))
+        workspaces_body = QLabel(self.tr("workspaces_body"))
+        workspaces_body.setObjectName("muted")
+        workspaces_body.setWordWrap(True)
+        layout.addWidget(workspaces_body)
+        for key, workspace in WORKSPACES.items():
+            layout.addWidget(self._workspace_row(key, workspace))
         if not self.is_live:
             # 2026-08-13: 驱动快速配置引导(lhwd 命令 + 通用内核说明, 不涉及定制内核构建)
             driver = QFrame()
@@ -1054,6 +1085,70 @@ class WelcomeWindow(QMainWindow):
         button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         button.setMinimumHeight(72)
         return button
+
+    def _workspace_row(self, key, workspace):
+        name = self.tr(workspace["label_key"])
+        frame = QFrame()
+        frame.setObjectName("panel")
+        row = QHBoxLayout(frame)
+        row.setContentsMargins(18, 14, 18, 14)
+        copy = QVBoxLayout()
+        title = QLabel(name)
+        title_font = title.font()
+        title_font.setBold(True)
+        title.setFont(title_font)
+        copy.addWidget(title)
+        path_label = QLabel(workspace["path"])
+        path_label.setObjectName("muted")
+        path_label.setWordWrap(True)
+        copy.addWidget(path_label)
+        row.addLayout(copy, 1)
+
+        open_folder = QPushButton(
+            QIcon.fromTheme("folder-open"), self.tr("workspace_open_folder")
+        )
+        open_folder.clicked.connect(lambda: self._open_workspace_folder(key))
+        row.addWidget(open_folder)
+
+        command = workspace["command"]
+        zeta = QPushButton(
+            QIcon.fromTheme("utilities-terminal"), self.tr("workspace_open_zeta")
+        )
+        # 固定可执行文件 + 固定 argv; 只有工作区入口与 zetacode 都存在时才可点。
+        workspace_ready = (
+            os.access(command[0], os.X_OK) or shutil.which(command[0]) is not None
+        )
+        zeta_ready = os.access("/usr/bin/zetacode", os.X_OK)
+        zeta.setEnabled(workspace_ready and zeta_ready)
+        if not zeta_ready:
+            zeta.setToolTip(self.tr("workspace_zeta_missing"))
+        zeta.clicked.connect(lambda: self._open_workspace_zeta(key, name))
+        row.addWidget(zeta)
+        return frame
+
+    def _open_workspace_folder(self, key):
+        workspace = WORKSPACES[key]
+        name = self.tr(workspace["label_key"])
+        path = Path(workspace["path"]).expanduser()
+        try:
+            # 仅创建用户目录, 不调用 shell。
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            QMessageBox.warning(
+                self, "Linxira Welcome", self.tr("launch_error", name=name)
+            )
+            return
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.warning(
+                self, "Linxira Welcome", self.tr("launch_error", name=name)
+            )
+
+    def _open_workspace_zeta(self, key, display_name):
+        # 每次点击都新开终端并启动新的独立 Zeta 进程/会话; 不复用已有窗口。
+        if not self._run_in_terminal(list(WORKSPACES[key]["command"])):
+            QMessageBox.warning(
+                self, "Linxira Welcome", self.tr("launch_error", name=display_name)
+            )
 
     def _link_row(self, text, icon, link):
         button = self._link_button(text, icon, link)

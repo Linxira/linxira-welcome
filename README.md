@@ -22,6 +22,11 @@ system maintenance tools. Applications, source/runtime subcommands, and duplicat
 system-tool inventories remain owned by their dedicated products and are not
 reproduced in Welcome.
 
+Home also exposes the two fixed Zeta workspaces: `~/Linxira/system` for changing
+the system and `~/Linxira/debug` for repairing crashes. Each row offers a button
+to open the workspace folder and a button that starts a new terminal with a new,
+independent Zeta process/session; existing windows are never reused.
+
 ## Runtime dependencies
 
 - Python 3

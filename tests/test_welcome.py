@@ -160,6 +160,8 @@ class WelcomeTests(unittest.TestCase):
             "health", "health_ready", "health_attention", "first_completion",
             "completion_complete", "completion_pending", "completion_unknown",
             "workstation_status", "selection", "docs", "show_login", "launch_error",
+            "workspaces", "workspaces_body", "workspace_system", "workspace_debug",
+            "workspace_open_folder", "workspace_open_zeta", "workspace_zeta_missing",
         }
         translations = sorted(I18N.glob("*.json"))
         self.assertEqual(len(translations), 9)
@@ -256,3 +258,132 @@ class SystemPageTests(unittest.TestCase):
         self.assertIn("_is_virtual_machine", self.source)
         self.assertIn('if self._is_virtual_machine():', self.source)
         self.assertIn('"Microsoft Corporation"', self.source)
+
+
+class WorkspaceTests(unittest.TestCase):
+    """Two fixed Zeta workspaces: opening the folder stays local, and every
+    Zeta click starts a fresh terminal and a new independent Zeta session."""
+
+    KEYS = (
+        "workspaces",
+        "workspaces_body",
+        "workspace_system",
+        "workspace_debug",
+        "workspace_open_folder",
+        "workspace_open_zeta",
+        "workspace_zeta_missing",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = WELCOME.read_text(encoding="utf-8")
+        cls.workspaces = assignment_value(cls.source, "WORKSPACES")
+
+    @staticmethod
+    def method_body(source, name):
+        for chunk in source.split("\n    def "):
+            if chunk.startswith(name + "("):
+                return chunk
+        raise AssertionError(f"missing method: {name}")
+
+    def test_fixed_workspace_table_has_paths_and_launch_commands(self):
+        self.assertEqual(set(self.workspaces), {"system", "debug"})
+        self.assertEqual(self.workspaces["system"]["path"], "~/Linxira/system")
+        self.assertEqual(
+            self.workspaces["system"]["command"],
+            ["/usr/bin/linxira-config", "agent", "open", "system"],
+        )
+        self.assertEqual(self.workspaces["debug"]["path"], "~/Linxira/debug")
+        self.assertEqual(
+            self.workspaces["debug"]["command"],
+            ["/usr/bin/linxira-crash", "open"],
+        )
+
+    def test_home_page_renders_workspace_section_after_launchers(self):
+        home = self.method_body(self.source, "_home_page")
+        self.assertLess(
+            home.index("layout.addLayout(actions)"),
+            home.index('self.tr("workspaces")'),
+        )
+        self.assertIn('self.tr("workspaces_body")', home)
+        self.assertIn("WORKSPACES", home)
+        self.assertIn("self._workspace_row", home)
+        row = self.method_body(self.source, "_workspace_row")
+        self.assertIn('self.tr("workspace_open_folder")', row)
+        self.assertIn('self.tr("workspace_open_zeta")', row)
+        self.assertIn('workspace["path"]', row)
+        self.assertIn('workspace["label_key"]', row)
+
+    def test_workspace_buttons_require_entry_and_zetacode(self):
+        row = self.method_body(self.source, "_workspace_row")
+        self.assertIn('command = workspace["command"]', row)
+        self.assertIn("os.access(command[0], os.X_OK)", row)
+        self.assertIn("shutil.which(command[0]) is not None", row)
+        self.assertIn('os.access("/usr/bin/zetacode", os.X_OK)', row)
+        self.assertIn("setEnabled(workspace_ready and zeta_ready)", row)
+        self.assertIn('zeta.setToolTip(self.tr("workspace_zeta_missing"))', row)
+        self.assertIn("self._open_workspace_folder(key)", row)
+        self.assertIn("self._open_workspace_zeta(key, name)", row)
+
+    def test_open_folder_creates_directory_and_uses_desktop_services(self):
+        body = self.method_body(self.source, "_open_workspace_folder")
+        self.assertIn('Path(workspace["path"]).expanduser()', body)
+        self.assertIn("path.mkdir(parents=True, exist_ok=True)", body)
+        self.assertIn("QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))", body)
+        self.assertIn('self.tr("launch_error", name=name)', body)
+        for forbidden in (
+            "QProcess",
+            "subprocess",
+            "os.system",
+            "startDetached",
+            "_run_in_terminal",
+        ):
+            self.assertNotIn(forbidden, body)
+
+    def test_open_zeta_starts_a_new_terminal_and_process_each_click(self):
+        body = self.method_body(self.source, "_open_workspace_zeta")
+        self.assertIn('WORKSPACES[key]["command"]', body)
+        self.assertIn(
+            'self._run_in_terminal(list(WORKSPACES[key]["command"]))',
+            body,
+        )
+        self.assertIn('self.tr("launch_error", name=display_name)', body)
+        self.assertNotIn("startDetached", body)
+        lowered = body.lower()
+        for reuse in (
+            "existing",
+            "reuse",
+            "singleton",
+            "pgrep",
+            "pkill",
+            "qdbus",
+            "activate",
+        ):
+            self.assertNotIn(reuse, lowered)
+
+    def test_workspace_actions_never_use_shell_strings(self):
+        for method in ("_workspace_row", "_open_workspace_folder", "_open_workspace_zeta"):
+            body = self.method_body(self.source, method)
+            for forbidden in (
+                "shell=True",
+                "subprocess",
+                "os.system",
+                "Popen",
+                "bash -c",
+                "sh -c",
+                "sudo",
+                "pkexec",
+            ):
+                self.assertNotIn(forbidden, body, method)
+
+    def test_workspace_translations_cover_new_keys(self):
+        english = assignment_value(self.source, "TEXT")["en"]
+        for key in self.KEYS:
+            self.assertIn(key, english)
+        translations = sorted(I18N.glob("*.json"))
+        self.assertEqual(len(translations), 9)
+        for path in translations:
+            document = json.loads(path.read_text(encoding="utf-8"))
+            for key in self.KEYS:
+                self.assertIn(key, document, path.name)
+                self.assertTrue(str(document[key]).strip(), path.name)

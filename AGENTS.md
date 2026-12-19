@@ -15,6 +15,8 @@
   - **Help**:提供已复核文档链接与登录偏好。
 - Home 暴露**固定**工具启动器:Shelly、Quick System Software Setup、Quick System Runtime Setup、
   当前桌面默认终端中的 Config CLI、System Settings 及已安装的系统维护工具;这些入口由各自产品拥有,Welcome 不复刻其清单。
+- Home 另提供两个固定 Zeta 工作区:`~/Linxira/system`(修改系统)与 `~/Linxira/debug`(修复崩溃)。
+  每行可打开文件夹,或经当前会话终端启动新的独立 Zeta 进程/会话(每次点击都新开终端,不复用已有窗口)。
 - **消费 `linxira-hooks` 的 reboot-required 状态**:`linxira-hooks` 在升级后写
   `/var/lib/linxira/reboot-required` 标记,Welcome 作为只读消费方据此提示重启(不强制重启)。
 - 可选启动目标仅在其固定可执行文件存在时才启用;Welcome 以**固定可执行文件 + 固定 argv** 启动,
