@@ -90,12 +90,12 @@ LANGUAGES = {
 }
 
 LINKS = {
-    "website": "https://linxira-os.github.io/",
-    "wiki": "https://linxira-os.github.io/linxira-wiki/",
+    "website": "https://linxira.github.io/",
+    "wiki": "https://linxira.github.io/linxira-wiki/",
     "arch_news": "https://archlinux.org/news/",
     "arch_wiki": "https://wiki.archlinux.org/",
-    "blog": "https://linxira-os.github.io/zh/blog/",
-    "news_json": "https://linxira-os.github.io/news.json",
+    "blog": "https://linxira.github.io/zh/blog/",
+    "news_json": "https://linxira.github.io/news.json",
     "github": "https://github.com/Linxira-OS",
     "repository": "https://github.com/Linxira-OS/linxira-welcome",
     "issues": "https://github.com/Linxira-OS/linxira-welcome/issues",
@@ -691,7 +691,7 @@ class WelcomeWindow(QMainWindow):
             if not isinstance(title, str) or not isinstance(url, str):
                 continue
             if url.startswith("/"):
-                url = "https://linxira-os.github.io" + url
+                url = "https://linxira.github.io" + url
             items.append(
                 '<li><a href="'
                 + html.escape(url)

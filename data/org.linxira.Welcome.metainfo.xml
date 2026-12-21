@@ -11,10 +11,10 @@
     <p>Linxira Welcome provides workstation status, reviewed Linxira tool launchers, maintenance guidance, and project support links.</p>
   </description>
   <developer id="org.linxira"><name>Linxira OS contributors</name></developer>
-  <url type="homepage">https://linxira-os.github.io/</url>
+  <url type="homepage">https://linxira.github.io/</url>
   <url type="vcs-browser">https://github.com/Linxira-OS/linxira-welcome</url>
   <url type="bugtracker">https://github.com/Linxira-OS/linxira-welcome/issues</url>
-  <url type="help">https://linxira-os.github.io/linxira-wiki/</url>
+  <url type="help">https://linxira.github.io/linxira-wiki/</url>
   <releases><release version="1.2.7" date="2026-12-05" /><release version="1.1.0" date="2026-10-24" /><release version="1.0.5" date="2026-09-22" /><release version="1.0.4" date="2026-09-22" /><release version="1.0.3" date="2026-09-21" /><release version="1.0.2" date="2026-09-21" /><release version="1.0.1" date="2026-09-20" /><release version="1.0.0" date="2026-07-26" /></releases>
   <content_rating type="oars-1.1" />
 </component>
