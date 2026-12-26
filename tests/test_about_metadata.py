@@ -19,7 +19,7 @@ class AboutMetadataTests(unittest.TestCase):
         component = ET.parse(ROOT / "data/org.linxira.Welcome.metainfo.xml").getroot()
         urls = {node.attrib["type"]: node.text for node in component.findall("url")}
         self.assertEqual(set(urls), {"homepage", "vcs-browser", "bugtracker", "help"})
-        self.assertEqual(urls["vcs-browser"], "https://github.com/Linxira-OS/linxira-welcome")
+        self.assertEqual(urls["vcs-browser"], "https://github.com/Linxira/linxira-welcome")
         self.assertEqual(urls["bugtracker"], urls["vcs-browser"] + "/issues")
 
 

@@ -96,9 +96,9 @@ LINKS = {
     "arch_wiki": "https://wiki.archlinux.org/",
     "blog": "https://linxira.github.io/zh/blog/",
     "news_json": "https://linxira.github.io/news.json",
-    "github": "https://github.com/Linxira-OS",
-    "repository": "https://github.com/Linxira-OS/linxira-welcome",
-    "issues": "https://github.com/Linxira-OS/linxira-welcome/issues",
+    "github": "https://github.com/Linxira",
+    "repository": "https://github.com/Linxira/linxira-welcome",
+    "issues": "https://github.com/Linxira/linxira-welcome/issues",
 }
 
 APPS = {
