@@ -1,6 +1,6 @@
 # Linxira Welcome
 
-Plasma-native status and routing surface for Linxira OS.
+Plasma-native status and routing surface for Linxira.
 
 The application reads the versioned Linxira software catalog and installer
 receipt, then exposes a fixed allowlist of desktop tools and project resources.

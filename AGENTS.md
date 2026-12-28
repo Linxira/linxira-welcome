@@ -1,7 +1,7 @@
 # linxira-welcome · Agent 开发规范
 
 > **档位**:A · 系统源仓
-> **本仓职责**:面向 Linxira OS 的 Plasma 原生状态与路由界面,读取版本化 catalog 与安装回执,
+> **本仓职责**:面向 Linxira 的 Plasma 原生状态与路由界面,读取版本化 catalog 与安装回执,
 > 暴露固定的桌面工具与项目资源入口。
 > 通用约束见工作区总纲 `f:\Linxira-OS\AGENTS.md` 与发布规范 `linxira-os/docs/RELEASE_STANDARD.md`;
 > 本文只写本仓特有内容。
